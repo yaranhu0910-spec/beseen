@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TO BE SEEN — Film Festival</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #080808;
+  --white: #f0ece3;
+  --cream: #e8e2d5;
+  --red: #b5311f;
+  --red-dark: #7a1208;
+  --red-glow: rgba(181,49,31,0.18);
+  --gold: #a8840a;
+  --gray: #2a2a2a;
+  --gray-mid: #555;
+  --gray-light: #7a7a7a;
+  --mirror: rgba(240,236,227,0.05);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.75;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR EYE ─── */
+.cursor-eye {
+  position: fixed;
+  width: 38px; height: 24px;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.06s ease;
+  mix-blend-mode: difference;
+}
+.cursor-eye svg { width: 100%; height: 100%; }
+
+/* ─── FILM GRAIN OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.45;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.3rem 3.5rem;
+  z-index: 200;
+  border-bottom: 1px solid rgba(240,236,227,0.07);
+  backdrop-filter: blur(16px);
+  background: rgba(8,8,8,0.75);
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.25em;
+  color: var(--white);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.nav-logo .eye-logo {
+  width: 28px; height: 17px;
+  opacity: 0.85;
+}
+.nav-logo span { color: var(--red); }
+.nav-links { display: flex; gap: 2.2rem; list-style: none; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+  text-decoration: none;
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -3px; left: 0; right: 0;
+  height: 1px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 6rem 2rem 5rem;
+  overflow: hidden;
+}
+
+/* Eye grid bg */
+.eye-grid {
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  pointer-events: none;
+}
+.eye-grid-item {
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.eye-grid-item.visible { opacity: 0.055; }
+.eye-grid-item svg { width: 52px; height: 32px; }
+
+/* Big radial vignette */
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, transparent 40%, rgba(8,8,8,0.85) 100%),
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.025) 3px, rgba(0,0,0,0.025) 4px);
+  pointer-events: none;
+}
+
+.hero-eyeline {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 2.5rem;
+  position: relative; z-index: 2;
+  animation: fadeUp 1.1s ease both;
+  display: flex; align-items: center; gap: 1rem;
+}
+.hero-eyeline::before, .hero-eyeline::after {
+  content: '';
+  display: inline-block;
+  width: 40px; height: 1px;
+  background: var(--red);
+  opacity: 0.5;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(7rem, 19vw, 17rem);
+  line-height: 0.86;
+  letter-spacing: 0.015em;
+  color: var(--white);
+  position: relative; z-index: 2;
+  animation: fadeUp 1.1s 0.12s ease both;
+}
+.hero-title .title-to { display: block; }
+.hero-title .title-be { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--white); }
+.hero-title .title-seen {
+  display: block;
+  background: linear-gradient(90deg, var(--white) 0%, rgba(240,236,227,0.6) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Mirror reflection */
+.hero-mirror {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(7rem, 19vw, 17rem);
+  line-height: 0.86;
+  letter-spacing: 0.015em;
+  transform: scaleY(-1);
+  pointer-events: none;
+  position: relative; z-index: 2;
+  margin-top: -0.04em;
+  background: linear-gradient(to bottom, rgba(240,236,227,0.1) 0%, transparent 55%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeUp 1.1s 0.12s ease both;
+  display: block;
+}
+
+.hero-tagline {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: rgba(240,236,227,0.55);
+  margin-top: 2rem;
+  max-width: 520px;
+  position: relative; z-index: 2;
+  animation: fadeUp 1.1s 0.28s ease both;
+  letter-spacing: 0.02em;
+}
+.hero-tagline em { color: var(--white); font-style: normal; }
+
+.hero-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 1.4rem;
+  position: relative; z-index: 2;
+  animation: fadeUp 1.1s 0.38s ease both;
+}
+
+/* Central large eye decoration */
+.hero-eye-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(600px, 80vw);
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 1;
+  animation: slowPulse 6s ease-in-out infinite;
+}
+
+.hero-scroll {
+  position: absolute; bottom: 2.8rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  z-index: 2;
+  animation: fadeUp 1.1s 0.9s ease both;
+}
+.hero-scroll span {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--gray-light), transparent);
+  animation: scrollPulse 2.2s ease infinite;
+}
+
+/* ─── WHO ARE YOU PERFORMING FOR ─── */
+.performing-banner {
+  border-top: 1px solid rgba(240,236,227,0.07);
+  border-bottom: 1px solid rgba(240,236,227,0.07);
+  padding: 3.5rem;
+  text-align: center;
+  background: rgba(181,49,31,0.03);
+  position: relative;
+  overflow: hidden;
+}
+.performing-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 100% at 50% 50%, rgba(181,49,31,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.performing-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--white);
+  letter-spacing: 0.04em;
+  position: relative; z-index: 1;
+}
+.performing-text em {
+  font-style: normal;
+  color: var(--red);
+  border-bottom: 1px solid var(--red);
+}
+
+/* ─── MARQUEE ─── */
+.marquee-wrap {
+  overflow: hidden;
+  border-bottom: 1px solid rgba(240,236,227,0.05);
+  padding: 0.9rem 0;
+}
+.marquee-track {
+  display: flex; gap: 2.5rem;
+  animation: marquee 35s linear infinite;
+  white-space: nowrap;
+}
+.marquee-track span {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(240,236,227,0.22);
+  flex-shrink: 0;
+}
+.marquee-track .sep { color: var(--red); opacity: 0.45; }
+
+/* ─── SECTION SHARED ─── */
+section { position: relative; }
+.section-inner { max-width: 1120px; margin: 0 auto; padding: 0 3.5rem; }
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 1.4rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+/* ─── ABOUT ─── */
+.about {
+  padding: 9rem 0 7rem;
+  border-top: 1px solid rgba(240,236,227,0.07);
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 6rem;
+  align-items: start;
+}
+.about-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.5rem;
+  font-weight: 300;
+  line-height: 1.12;
+  color: var(--white);
+  margin-bottom: 2.5rem;
+}
+.about-title em { font-style: italic; color: var(--red); }
+
+/* Mirror element */
+.mirror-container {
+  position: relative;
+  margin-top: 2.5rem;
+}
+.mirror-frame {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 3/4;
+  border: 1px solid rgba(240,236,227,0.12);
+  position: relative;
+  overflow: hidden;
+  background: rgba(240,236,227,0.02);
+}
+.mirror-frame::before {
+  content: 'MIRROR';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.4em;
+  color: rgba(240,236,227,0.04);
+  white-space: nowrap;
+}
+.mirror-reflection {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg,
+    rgba(240,236,227,0.04) 0%,
+    transparent 40%,
+    rgba(181,49,31,0.03) 100%);
+}
+.mirror-frame svg {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 75%;
+  opacity: 0.1;
+}
+/* Corner mirror accents */
+.mirror-corner {
+  position: absolute;
+  width: 18px; height: 18px;
+}
+.mirror-corner.tl { top: 6px; left: 6px; border-top: 1px solid rgba(240,236,227,0.3); border-left: 1px solid rgba(240,236,227,0.3); }
+.mirror-corner.tr { top: 6px; right: 6px; border-top: 1px solid rgba(240,236,227,0.3); border-right: 1px solid rgba(240,236,227,0.3); }
+.mirror-corner.bl { bottom: 6px; left: 6px; border-bottom: 1px solid rgba(240,236,227,0.3); border-left: 1px solid rgba(240,236,227,0.3); }
+.mirror-corner.br { bottom: 6px; right: 6px; border-bottom: 1px solid rgba(240,236,227,0.3); border-right: 1px solid rgba(240,236,227,0.3); }
+.mirror-label {
+  margin-top: 0.8rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(240,236,227,0.2);
+}
+
+.about-body {
+  font-size: 1.05rem;
+  color: rgba(240,236,227,0.68);
+  line-height: 1.9;
+}
+.about-body p + p { margin-top: 1.3rem; }
+.about-body strong { color: var(--white); font-weight: 600; }
+
+/* Gaze diagram row */
+.gaze-diagram {
+  margin-top: 3rem;
+  padding: 2rem;
+  border: 1px solid rgba(240,236,227,0.07);
+  background: rgba(240,236,227,0.015);
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.gaze-node {
+  flex: 1;
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(240,236,227,0.4);
+}
+.gaze-node strong {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 0.3rem;
+}
+.gaze-arrow {
+  font-size: 1.2rem;
+  color: var(--red);
+  opacity: 0.5;
+  flex-shrink: 0;
+  padding: 0 0.5rem;
+}
+
+/* ─── PROGRAMME ─── */
+.programme {
+  padding: 7rem 0;
+  background: rgba(240,236,227,0.015);
+  border-top: 1px solid rgba(240,236,227,0.06);
+}
+.programme-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 4.5rem;
+}
+.programme-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4.5rem;
+  letter-spacing: 0.04em;
+}
+.programme-count {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  color: var(--gray-light);
+  text-transform: uppercase;
+}
+.films-list { display: flex; flex-direction: column; }
+
+.film-card {
+  display: grid;
+  grid-template-columns: 70px 200px 1fr auto;
+  gap: 2.5rem;
+  align-items: start;
+  padding: 3rem 0;
+  border-bottom: 1px solid rgba(240,236,227,0.06);
+  position: relative;
+  transition: background 0.4s;
+}
+.film-card::before {
+  content: '';
+  position: absolute; inset: 0 -3.5rem;
+  background: rgba(240,236,227,0.02);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.film-card:hover::before { opacity: 1; }
+
+.film-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.8rem;
+  color: rgba(240,236,227,0.08);
+  line-height: 1;
+  padding-top: 0.1em;
+  transition: color 0.3s;
+}
+.film-card:hover .film-num { color: rgba(181,49,31,0.25); }
+
+/* Poster placeholder */
+.film-poster {
+  aspect-ratio: 2/3;
+  background: rgba(240,236,227,0.04);
+  border: 1px solid rgba(240,236,227,0.08);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: border-color 0.3s;
+}
+.film-card:hover .film-poster { border-color: rgba(181,49,31,0.35); }
+.film-poster-eye {
+  width: 55%;
+  opacity: 0.1;
+}
+.film-poster-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.42rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(240,236,227,0.25);
+  text-align: center;
+  padding: 0 0.5rem;
+  line-height: 1.6;
+}
+/* Each film's poster tint */
+.poster-gatsby { background: linear-gradient(160deg, #1a1008 0%, #3d2400 50%, #0f0a05 100%); }
+.poster-farewell { background: linear-gradient(160deg, #090914 0%, #18183a 50%, #090914 100%); }
+.poster-network { background: linear-gradient(160deg, #080f08 0%, #0d2512 50%, #080f08 100%); }
+.poster-substance { background: linear-gradient(160deg, #100007 0%, #2d0015 50%, #100007 100%); }
+.poster-psycho { background: linear-gradient(160deg, #0a0a0a 0%, #1c1c1c 50%, #0a0a0a 100%); }
+
+.film-info {}
+.film-title-row {
+  display: flex; align-items: baseline; gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+.film-title-en {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.1;
+  transition: color 0.3s;
+}
+.film-card:hover .film-title-en { color: var(--red); }
+.film-title-zh {
+  font-size: 0.95rem;
+  color: var(--gray-light);
+  font-style: italic;
+}
+.film-meta-row {
+  display: flex; gap: 1.5rem; flex-wrap: wrap;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+  margin-bottom: 1rem;
+}
+.film-meta-row span { display: flex; align-items: center; gap: 0.4rem; }
+.film-meta-row span::before { content: '—'; opacity: 0.35; }
+.film-meta-row span:first-child::before { display: none; }
+.film-tags { margin-bottom: 0.8rem; }
+.film-theme-tag {
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.65rem;
+  border: 1px solid rgba(181,49,31,0.35);
+  color: var(--red);
+  margin-right: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.film-synopsis {
+  font-size: 0.9rem;
+  color: rgba(240,236,227,0.58);
+  line-height: 1.8;
+  max-width: 580px;
+}
+.film-synopsis em { color: rgba(240,236,227,0.8); font-style: italic; }
+
+.film-screening {
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.film-date {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  display: block;
+}
+.film-time {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  color: var(--gray-light);
+  display: block;
+  margin-top: 0.3rem;
+}
+.film-ticket {
+  display: inline-block;
+  margin-top: 0.9rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(240,236,227,0.18);
+  color: var(--white);
+  text-decoration: none;
+  transition: border-color 0.3s, background 0.3s;
+}
+.film-ticket:hover {
+  border-color: var(--red);
+  background: rgba(181,49,31,0.08);
+}
+
+/* ─── TRAILER ─── */
+.trailer-section {
+  padding: 8rem 0;
+  border-top: 1px solid rgba(240,236,227,0.06);
+}
+.trailer-inner {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 6rem;
+  align-items: center;
+}
+.trailer-copy {}
+.trailer-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.2rem;
+  font-weight: 300;
+  line-height: 1.18;
+  color: var(--white);
+  margin-bottom: 1.5rem;
+}
+.trailer-title em { font-style: italic; color: var(--red); }
+.trailer-body {
+  font-size: 0.98rem;
+  color: rgba(240,236,227,0.6);
+  line-height: 1.9;
+  margin-bottom: 2rem;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 1rem 2rem;
+  background: var(--red);
+  color: var(--white);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+.btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); }
+
+/* Trailer placeholder frame */
+.trailer-visual { position: relative; }
+.trailer-frame {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 1px solid rgba(240,236,227,0.1);
+  position: relative;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  /* ↓ TRAILER PLACEHOLDER — replace background with your video embed */
+  background: #0d0d0d;
+}
+.trailer-placeholder-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 3;
+}
+.trailer-placeholder-text p {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(240,236,227,0.2);
+  margin-top: 1rem;
+  line-height: 1.8;
+}
+.trailer-eye-bg {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0.08;
+}
+.trailer-eye-bg svg { width: 65%; height: 65%; }
+.trailer-gradient {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(181,49,31,0.12) 0%, rgba(8,8,8,0.7) 60%, rgba(8,8,8,0.9) 100%);
+}
+.trailer-play-btn {
+  position: relative; z-index: 4;
+  width: 70px; height: 70px;
+  border: 1.5px solid rgba(240,236,227,0.5);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--white);
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, transform 0.2s;
+  background: rgba(8,8,8,0.4);
+}
+.trailer-play-btn:hover {
+  background: rgba(181,49,31,0.4);
+  border-color: var(--red);
+  transform: scale(1.05);
+}
+.trailer-scanlines {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0,0,0,0.12) 2px, rgba(0,0,0,0.12) 3px);
+  pointer-events: none;
+  z-index: 5;
+}
+.trailer-badge {
+  position: absolute; bottom: 1rem; right: 1rem;
+  z-index: 6;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.18em;
+  color: rgba(240,236,227,0.4);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.badge-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: blink 1.8s ease infinite;
+}
+.trailer-corner {
+  position: absolute;
+  width: 20px; height: 20px;
+  z-index: 6;
+}
+.trailer-corner.tl { top: 8px; left: 8px; border-top: 1px solid rgba(240,236,227,0.25); border-left: 1px solid rgba(240,236,227,0.25); }
+.trailer-corner.tr { top: 8px; right: 8px; border-top: 1px solid rgba(240,236,227,0.25); border-right: 1px solid rgba(240,236,227,0.25); }
+.trailer-corner.bl { bottom: 8px; left: 8px; border-bottom: 1px solid rgba(240,236,227,0.25); border-left: 1px solid rgba(240,236,227,0.25); }
+.trailer-corner.br { bottom: 8px; right: 8px; border-bottom: 1px solid rgba(240,236,227,0.25); border-right: 1px solid rgba(240,236,227,0.25); }
+
+/* ─── THREE GAZES ─── */
+.themes {
+  padding: 8rem 0;
+  border-top: 1px solid rgba(240,236,227,0.06);
+  background: rgba(181,49,31,0.02);
+}
+.themes-header { margin-bottom: 4rem; }
+.themes-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4rem;
+  letter-spacing: 0.04em;
+}
+.themes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.theme-block {
+  padding: 2.8rem 2.2rem;
+  background: rgba(240,236,227,0.025);
+  border: 1px solid rgba(240,236,227,0.05);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s, border-color 0.4s;
+}
+.theme-block:hover {
+  background: rgba(240,236,227,0.04);
+  border-color: rgba(181,49,31,0.2);
+}
+.theme-icon {
+  width: 44px; height: 44px;
+  margin-bottom: 1.8rem;
+  opacity: 0.45;
+}
+.theme-block-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  color: var(--white);
+}
+.theme-block-body {
+  font-size: 0.88rem;
+  color: rgba(240,236,227,0.55);
+  line-height: 1.8;
+}
+.theme-films {
+  margin-top: 1.2rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--red);
+  opacity: 0.7;
+}
+.theme-block-num {
+  position: absolute; bottom: 1rem; right: 1.5rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  color: rgba(240,236,227,0.03);
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* ─── GALLERY / POSTERS ─── */
+.gallery {
+  padding: 8rem 0;
+  border-top: 1px solid rgba(240,236,227,0.06);
+}
+.gallery-header { margin-bottom: 3.5rem; }
+.gallery-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.4rem;
+}
+.gallery-sub {
+  font-size: 0.92rem;
+  color: rgba(240,236,227,0.45);
+  font-style: italic;
+}
+
+/* 5-column poster grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+.gallery-poster {
+  aspect-ratio: 2/3;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.35s ease, z-index 0s;
+}
+.gallery-poster:hover { transform: scale(1.04); z-index: 2; }
+
+/* Poster placeholder inner */
+.poster-inner {
+  position: absolute; inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.2rem;
+}
+.poster-inner svg {
+  width: 60%;
+  opacity: 0.09;
+  transition: opacity 0.3s;
+}
+.gallery-poster:hover .poster-inner svg { opacity: 0.16; }
+.poster-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  color: rgba(240,236,227,0.06);
+  line-height: 1;
+}
+.poster-upload-hint {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.42rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(240,236,227,0.18);
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* Hover overlay */
+.poster-hover {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(8,8,8,0.92) 0%, transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.2rem 1rem;
+}
+.gallery-poster:hover .poster-hover { opacity: 1; }
+.poster-hover-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+.poster-hover-year {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  color: var(--red);
+}
+
+/* ─── CURATOR ─── */
+.curator {
+  padding: 8rem 0;
+  border-top: 1px solid rgba(240,236,227,0.06);
+}
+.curator-inner {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 7rem;
+  align-items: start;
+}
+.curator-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+.curator-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+}
+.curator-bio {
+  font-size: 0.92rem;
+  color: rgba(240,236,227,0.58);
+  line-height: 1.9;
+}
+.curator-bio p + p { margin-top: 1rem; }
+
+/* Eye motif next to curator */
+.curator-eye-motif {
+  margin-top: 2.5rem;
+  width: 120px;
+  opacity: 0.12;
+}
+
+.curator-statement {
+  border-left: 2px solid var(--red);
+  padding-left: 2rem;
+}
+.curator-statement-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--white);
+  margin-bottom: 1.8rem;
+}
+.curator-statement-body {
+  font-size: 0.92rem;
+  color: rgba(240,236,227,0.58);
+  line-height: 1.9;
+}
+.curator-statement-body p + p { margin-top: 1rem; }
+
+/* ─── PRACTICAL ─── */
+.practical {
+  padding: 7rem 0;
+  border-top: 1px solid rgba(240,236,227,0.06);
+  background: rgba(240,236,227,0.01);
+}
+.practical-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem;
+}
+.practical-block {}
+.practical-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 0.7rem;
+}
+.practical-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 0.4rem;
+}
+.practical-sub {
+  font-size: 0.85rem;
+  color: rgba(240,236,227,0.45);
+  line-height: 1.7;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 4rem 0 3rem;
+  border-top: 1px solid rgba(240,236,227,0.06);
+  position: relative;
+}
+.footer-inner {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 2rem;
+}
+.footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.18em;
+  color: rgba(240,236,227,0.1);
+}
+.footer-logo span { color: rgba(181,49,31,0.3); }
+.footer-eye {
+  position: absolute;
+  left: 50%; bottom: 2.5rem;
+  transform: translateX(-50%);
+  opacity: 0.025;
+  width: 160px;
+}
+.footer-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.15em;
+  color: rgba(240,236,227,0.2);
+  text-align: right;
+  line-height: 1.8;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+@keyframes slowPulse {
+  0%, 100% { opacity: 0.04; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.065; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .section-inner { padding: 0 1.5rem; }
+  .about-grid, .trailer-inner, .curator-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .themes-grid, .practical-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+  .film-card { grid-template-columns: 40px 1fr; }
+  .film-poster { display: none; }
+  .film-screening { display: none; }
+  .hero-title { font-size: 5rem; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor-eye" id="cursor">
+  <svg viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="19" cy="12" rx="18" ry="11" stroke="#f0ece3" stroke-width="0.8" fill="none"/>
+    <circle cx="19" cy="12" r="6" stroke="#f0ece3" stroke-width="0.8" fill="none"/>
+    <circle id="pupil" cx="19" cy="12" r="3" fill="#b5311f"/>
+  </svg>
+</div>
+
+<!-- Nav -->
+<nav>
+  <a class="nav-logo" href="#">
+    <svg class="eye-logo" viewBox="0 0 28 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="14" cy="8.5" rx="13" ry="8" stroke="#f0ece3" stroke-width="0.7"/>
+      <circle cx="14" cy="8.5" r="4" stroke="#f0ece3" stroke-width="0.7"/>
+      <circle cx="14" cy="8.5" r="1.8" fill="#b5311f"/>
+    </svg>
+    <span>TO</span> BE SEEN
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#programme">Programme</a></li>
+    <li><a href="#trailer">Trailer</a></li>
+    <li><a href="#themes">Three Gazes</a></li>
+    <li><a href="#curator">Curator</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="eye-grid" id="eyeGrid" aria-hidden="true"></div>
+
+  <!-- Large central eye -->
+  <svg class="hero-eye-center" viewBox="0 0 600 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="300" cy="180" rx="295" ry="170" stroke="#f0ece3" stroke-width="0.6"/>
+    <circle cx="300" cy="180" r="110" stroke="#f0ece3" stroke-width="0.6"/>
+    <circle cx="300" cy="180" r="55" stroke="#b5311f" stroke-width="0.5"/>
+    <circle cx="300" cy="180" r="22" fill="#b5311f" opacity="0.5"/>
+    <circle cx="282" cy="166" r="10" fill="#f0ece3" opacity="0.3"/>
+    <!-- Lash lines -->
+    <line x1="5" y1="180" x2="188" y2="180" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="4 10"/>
+    <line x1="412" y1="180" x2="595" y2="180" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="4 10"/>
+    <line x1="300" y1="10" x2="300" y2="68" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="3 8"/>
+    <line x1="300" y1="292" x2="300" y2="350" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="3 8"/>
+  </svg>
+
+  <p class="hero-eyeline">A Curated Film Festival · Identity Under the Gaze</p>
+
+  <h1 class="hero-title">
+    <span class="title-to">TO</span>
+    <span class="title-be">BE</span>
+    <span class="title-seen">SEEN</span>
+  </h1>
+  <span class="hero-mirror" aria-hidden="true">SEEN</span>
+
+  <p class="hero-tagline">Five films. One mirror. The self under the weight of <em>the gaze.</em></p>
+  <p class="hero-meta">June 2025 &nbsp;·&nbsp; 5 Films &nbsp;·&nbsp; Identity &amp; Visibility</p>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Who are you performing for -->
+<div class="performing-banner reveal">
+  <p class="performing-text">"Who are you <em>performing</em> for?"</p>
+</div>
+
+<!-- Marquee -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span>The Great Gatsby</span><span class="sep">◆</span>
+    <span>Farewell My Concubine</span><span class="sep">◆</span>
+    <span>The Social Network</span><span class="sep">◆</span>
+    <span>The Substance</span><span class="sep">◆</span>
+    <span>American Psycho</span><span class="sep">◆</span>
+    <span>Identity Under the Gaze</span><span class="sep">◆</span>
+    <span>Performance &amp; Visibility</span><span class="sep">◆</span>
+    <span>The Surveilled Self</span><span class="sep">◆</span>
+    <span>Goffman · Bauman · Castells</span><span class="sep">◆</span>
+    <span>To Be Seen 2025</span><span class="sep">◆</span>
+    <span>The Great Gatsby</span><span class="sep">◆</span>
+    <span>Farewell My Concubine</span><span class="sep">◆</span>
+    <span>The Social Network</span><span class="sep">◆</span>
+    <span>The Substance</span><span class="sep">◆</span>
+    <span>American Psycho</span><span class="sep">◆</span>
+    <span>Identity Under the Gaze</span><span class="sep">◆</span>
+    <span>Performance &amp; Visibility</span><span class="sep">◆</span>
+    <span>The Surveilled Self</span><span class="sep">◆</span>
+    <span>Goffman · Bauman · Castells</span><span class="sep">◆</span>
+    <span>To Be Seen 2025</span><span class="sep">◆</span>
+  </div>
+</div>
+
+<!-- About -->
+<section class="about" id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="reveal">
+        <p class="section-label">About the Festival</p>
+        <h2 class="about-title">
+          Who watches<br>
+          the <em>watcher</em>?
+        </h2>
+        <!-- Mirror element -->
+        <div class="mirror-container">
+          <div class="mirror-frame">
+            <div class="mirror-reflection"></div>
+            <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="32" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="16" stroke="#b5311f" stroke-width="0.6"/>
+              <circle cx="100" cy="60" r="5" fill="#b5311f" opacity="0.7"/>
+              <circle cx="92" cy="54" r="3" fill="#f0ece3" opacity="0.3"/>
+              <line x1="5" y1="60" x2="67" y2="60" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="3 6"/>
+              <line x1="133" y1="60" x2="195" y2="60" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="3 6"/>
+            </svg>
+            <div class="mirror-corner tl"></div>
+            <div class="mirror-corner tr"></div>
+            <div class="mirror-corner bl"></div>
+            <div class="mirror-corner br"></div>
+          </div>
+          <p class="mirror-label">The self, reflected</p>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:0.15s">
+        <div class="about-body">
+          <p>Since cinema's birth, the act of watching has been its fundamental condition. But in today's media landscape, <strong>who watches and who is watched</strong> has transcended film theory to become a defining force in everyday life.</p>
+          <p>TO BE SEEN is a curated film festival built around the concept of <strong>the surveilled self</strong> — exploring how individuals construct and maintain identity under the relentless pressure of visibility. In an era of social platforms, algorithmic assessment, and the quantified self, being seen is no longer merely desired; it has become a precondition of existence.</p>
+          <p>Drawing on Goffman's theory of self-presentation and Bauman's concept of liquid modernity, the festival presents five films that together trace a complete arc: from the <strong>construction</strong> of identity, through its <strong>regulation and amplification</strong>, to its ultimate <strong>dissolution</strong>.</p>
+          <p>Across Hollywood spectacle and Chinese cinema, from 1993 to 2024, these films hold up a mirror — and in it, we see not fictional characters, but ourselves.</p>
+        </div>
+
+        <!-- Gaze structure diagram -->
+        <div class="gaze-diagram reveal" style="transition-delay:0.25s">
+          <div class="gaze-node">
+            <strong>Construction</strong>
+            Gatsby · Dieyi
+          </div>
+          <div class="gaze-arrow">→</div>
+          <div class="gaze-node">
+            <strong>Amplification</strong>
+            Zuckerberg
+          </div>
+          <div class="gaze-arrow">→</div>
+          <div class="gaze-node">
+            <strong>Internalisation</strong>
+            The Substance
+          </div>
+          <div class="gaze-arrow">→</div>
+          <div class="gaze-node">
+            <strong>Collapse</strong>
+            Bateman
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Programme -->
+<section class="programme" id="programme">
+  <div class="section-inner">
+    <div class="programme-header reveal">
+      <h2 class="programme-title">Programme</h2>
+      <span class="programme-count">5 Films &nbsp;·&nbsp; Official Selection</span>
+    </div>
+
+    <div class="films-list">
+
+      <!-- Film 1 -->
+      <div class="film-card reveal">
+        <div class="film-num">01</div>
+
+        <!-- POSTER PLACEHOLDER 1 — replace .poster-inner with <img src="poster1.jpg"> -->
+        <div class="film-poster poster-gatsby">
+          <div class="poster-inner">
+            <svg class="film-poster-eye" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="32" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="12" fill="#a8840a" opacity="0.7"/>
+            </svg>
+            <div class="film-poster-label">POSTER<br>PLACEHOLDER<br>The Great Gatsby</div>
+          </div>
+        </div>
+
+        <div class="film-info">
+          <div class="film-title-row">
+            <span class="film-title-en">The Great Gatsby</span>
+            <span class="film-title-zh">了不起的盖茨比</span>
+          </div>
+          <div class="film-meta-row">
+            <span>Baz Luhrmann</span>
+            <span>2013</span>
+            <span>USA</span>
+            <span>143 min</span>
+          </div>
+          <div class="film-tags">
+            <span class="film-theme-tag">Social Performance</span>
+            <span class="film-theme-tag">Spectacle</span>
+            <span class="film-theme-tag">Class Gaze</span>
+          </div>
+          <p class="film-synopsis">Gatsby's mansion, his parties, his carefully laundered shirts — none of these are pleasures. They are instruments of display, engineered to be seen and desired by a particular social gaze. Luhrmann's restless camera, with its aerial crowd shots and vertiginous close-ups, enacts exactly the dynamic it depicts: the individual rendered small, radiant, and perpetually on stage. <em>Opening film.</em></p>
+        </div>
+        <div class="film-screening">
+          <span class="film-date">June 7</span>
+          <span class="film-time">19:30</span>
+          <a class="film-ticket" href="#">Book Tickets</a>
+        </div>
+      </div>
+
+      <!-- Film 2 -->
+      <div class="film-card reveal" style="transition-delay:0.08s">
+        <div class="film-num">02</div>
+
+        <!-- POSTER PLACEHOLDER 2 -->
+        <div class="film-poster poster-farewell">
+          <div class="poster-inner">
+            <svg class="film-poster-eye" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="32" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="12" fill="#534AB7" opacity="0.7"/>
+            </svg>
+            <div class="film-poster-label">POSTER<br>PLACEHOLDER<br>Farewell My Concubine</div>
+          </div>
+        </div>
+
+        <div class="film-info">
+          <div class="film-title-row">
+            <span class="film-title-en">Farewell My Concubine</span>
+            <span class="film-title-zh">霸王别姬</span>
+          </div>
+          <div class="film-meta-row">
+            <span>Chen Kaige</span>
+            <span>1993</span>
+            <span>China / Hong Kong</span>
+            <span>171 min</span>
+          </div>
+          <div class="film-tags">
+            <span class="film-theme-tag">Performed Identity</span>
+            <span class="film-theme-tag">Political Gaze</span>
+            <span class="film-theme-tag">Self-Negation</span>
+          </div>
+          <p class="film-synopsis">Cheng Dieyi's identity has never been his own — formed in childhood's furnace, it exists only as long as the audience confirms it. When history's political convulsions shatter the conditions of his being-seen, the self shatters with them. The film's most devastating sequence — a forced public renunciation before the crowd's gaze — renders visible what surveillance always conceals: that the gaze is always, at root, a form of power.</p>
+        </div>
+        <div class="film-screening">
+          <span class="film-date">June 8</span>
+          <span class="film-time">19:00</span>
+          <a class="film-ticket" href="#">Book Tickets</a>
+        </div>
+      </div>
+
+      <!-- Film 3 -->
+      <div class="film-card reveal" style="transition-delay:0.16s">
+        <div class="film-num">03</div>
+
+        <!-- POSTER PLACEHOLDER 3 -->
+        <div class="film-poster poster-network">
+          <div class="poster-inner">
+            <svg class="film-poster-eye" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="32" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="12" fill="#1D9E75" opacity="0.7"/>
+            </svg>
+            <div class="film-poster-label">POSTER<br>PLACEHOLDER<br>The Social Network</div>
+          </div>
+        </div>
+
+        <div class="film-info">
+          <div class="film-title-row">
+            <span class="film-title-en">The Social Network</span>
+            <span class="film-title-zh">社交网络</span>
+          </div>
+          <div class="film-meta-row">
+            <span>David Fincher</span>
+            <span>2010</span>
+            <span>USA</span>
+            <span>120 min</span>
+          </div>
+          <div class="film-tags">
+            <span class="film-theme-tag">Digital Visibility</span>
+            <span class="film-theme-tag">Quantified Self</span>
+            <span class="film-theme-tag">Platform Gaze</span>
+          </div>
+          <p class="film-synopsis">Zuckerberg doesn't build a product — he builds a machine for being seen. Facebook transforms individuals into displayable, measurable, comparable objects. The film's deposition framing holds its subject perpetually before a scrutinising audience: the man who engineered the panopticon cannot escape its logic. As Castells argued, visibility in the digital age is the precondition of social existence itself.</p>
+        </div>
+        <div class="film-screening">
+          <span class="film-date">June 9</span>
+          <span class="film-time">20:00</span>
+          <a class="film-ticket" href="#">Book Tickets</a>
+        </div>
+      </div>
+
+      <!-- Film 4 -->
+      <div class="film-card reveal" style="transition-delay:0.24s">
+        <div class="film-num">04</div>
+
+        <!-- POSTER PLACEHOLDER 4 -->
+        <div class="film-poster poster-substance">
+          <div class="poster-inner">
+            <svg class="film-poster-eye" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="32" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="12" fill="#b5311f" opacity="0.8"/>
+            </svg>
+            <div class="film-poster-label">POSTER<br>PLACEHOLDER<br>The Substance</div>
+          </div>
+        </div>
+
+        <div class="film-info">
+          <div class="film-title-row">
+            <span class="film-title-en">The Substance</span>
+            <span class="film-title-zh">某种物质</span>
+          </div>
+          <div class="film-meta-row">
+            <span>Coralie Fargeat</span>
+            <span>2024</span>
+            <span>France / UK / USA</span>
+            <span>141 min</span>
+          </div>
+          <div class="film-tags">
+            <span class="film-theme-tag">Body Horror</span>
+            <span class="film-theme-tag">Media Commodification</span>
+            <span class="film-theme-tag">Internalised Gaze</span>
+          </div>
+          <p class="film-synopsis">The most radical visual statement in the selection. Mirror, television screen, billboard — Fargeat constructs a chain of gazes moving from external judgment to bodily intervention. The horror is not the gore but the logic: the external gaze has been so thoroughly internalised that the self will destroy its own flesh to comply. The festival's escalation point — from anxiety into loss of control.</p>
+        </div>
+        <div class="film-screening">
+          <span class="film-date">June 10</span>
+          <span class="film-time">21:00</span>
+          <a class="film-ticket" href="#">Book Tickets</a>
+        </div>
+      </div>
+
+      <!-- Film 5 -->
+      <div class="film-card reveal" style="transition-delay:0.32s">
+        <div class="film-num">05</div>
+
+        <!-- POSTER PLACEHOLDER 5 -->
+        <div class="film-poster poster-psycho">
+          <div class="poster-inner">
+            <svg class="film-poster-eye" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="32" stroke="#f0ece3" stroke-width="0.8"/>
+              <circle cx="100" cy="60" r="12" fill="#888" opacity="0.6"/>
+            </svg>
+            <div class="film-poster-label">POSTER<br>PLACEHOLDER<br>American Psycho</div>
+          </div>
+        </div>
+
+        <div class="film-info">
+          <div class="film-title-row">
+            <span class="film-title-en">American Psycho</span>
+            <span class="film-title-zh">美国精神病人</span>
+          </div>
+          <div class="film-meta-row">
+            <span>Mary Harron</span>
+            <span>2000</span>
+            <span>USA / Canada</span>
+            <span>101 min</span>
+          </div>
+          <div class="film-tags">
+            <span class="film-theme-tag">Surface Identity</span>
+            <span class="film-theme-tag">Consumer Symbols</span>
+            <span class="film-theme-tag">Hollow Self</span>
+          </div>
+          <p class="film-synopsis">When identity is entirely replaced by its signifiers, what remains? Bateman's self is a curated performance of business cards, haircuts, and restaurant reservations. The business card scene is the festival's thesis made visceral: in the competitive display of consumable symbols, identity is confirmed or annihilated. His interior life — if it exists — is irrelevant. Only the surface, and how it is seen, counts. <em>Closing film.</em></p>
+        </div>
+        <div class="film-screening">
+          <span class="film-date">June 11</span>
+          <span class="film-time">20:30</span>
+          <a class="film-ticket" href="#">Book Tickets</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Trailer -->
+<section class="trailer-section" id="trailer">
+  <div class="section-inner">
+    <div class="trailer-inner">
+      <div class="trailer-copy reveal">
+        <p class="section-label">Festival Trailer</p>
+        <h2 class="trailer-title">
+          The gaze,<br>
+          <em>assembled</em><br>
+          into motion
+        </h2>
+        <p class="trailer-body">Edited with thematic montage rather than chronological sequence, the trailer constructs a visual language of watching and being watched. Static gazes — characters staring at screens, mirrors, and crowds — give way to rapid-cut scrutiny as the rhythm escalates. Eyes watching. Mirrors reflecting. The crowd observing. Music shifts from low, tense undertow to controlled eruption.</p>
+        <a class="btn-primary" href="https://www.bilibili.com" target="_blank" rel="noopener">
+          Watch on Bilibili <span style="font-size:0.9rem">↗</span>
+        </a>
+      </div>
+
+      <div class="trailer-visual reveal" style="transition-delay:0.2s">
+        <!--
+          ████████████████████████████████████████
+          TRAILER PLACEHOLDER
+          To embed your video, replace this entire
+          .trailer-frame div with an <iframe>:
+
+          <iframe width="100%" style="aspect-ratio:16/9"
+            src="https://www.bilibili.com/video/YOUR_VIDEO_ID"
+            frameborder="0" allowfullscreen></iframe>
+          ████████████████████████████████████████
+        -->
+        <div class="trailer-frame">
+          <div class="trailer-eye-bg">
+            <svg viewBox="0 0 560 315" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="280" cy="157" rx="270" ry="148" stroke="#f0ece3" stroke-width="0.7"/>
+              <circle cx="280" cy="157" r="90" stroke="#f0ece3" stroke-width="0.7"/>
+              <circle cx="280" cy="157" r="45" stroke="#b5311f" stroke-width="0.6"/>
+              <circle cx="280" cy="157" r="18" fill="#b5311f" opacity="0.5"/>
+              <circle cx="265" cy="144" r="8" fill="#f0ece3" opacity="0.3"/>
+              <line x1="10" y1="157" x2="188" y2="157" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="3 10"/>
+              <line x1="372" y1="157" x2="550" y2="157" stroke="#f0ece3" stroke-width="0.3" stroke-dasharray="3 10"/>
+            </svg>
+          </div>
+          <div class="trailer-gradient"></div>
+          <div class="trailer-placeholder-text">
+            <div class="trailer-play-btn" onclick="window.open('https://www.bilibili.com','_blank')" title="Watch on Bilibili">
+              <span style="margin-left:4px">▶</span>
+            </div>
+            <p>Insert trailer here<br>Bilibili embed or video file</p>
+          </div>
+          <div class="trailer-scanlines"></div>
+          <div class="trailer-badge"><div class="badge-dot"></div><span>Available on Bilibili</span></div>
+          <div class="trailer-corner tl"></div>
+          <div class="trailer-corner tr"></div>
+          <div class="trailer-corner bl"></div>
+          <div class="trailer-corner br"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Three Gazes -->
+<section class="themes" id="themes">
+  <div class="section-inner">
+    <div class="themes-header reveal">
+      <p class="section-label">Conceptual Threads</p>
+      <h2 class="themes-title">Three Gazes</h2>
+    </div>
+    <div class="themes-grid">
+      <div class="theme-block reveal">
+        <svg class="theme-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="22" cy="22" rx="20" ry="12" stroke="#f0ece3" stroke-width="0.8"/>
+          <circle cx="22" cy="22" r="7" stroke="#f0ece3" stroke-width="0.8"/>
+          <circle cx="22" cy="22" r="3" fill="#b5311f"/>
+        </svg>
+        <h3 class="theme-block-title">The Social Gaze</h3>
+        <p class="theme-block-body">From Gatsby's parties to Bateman's business cards, identity is constructed through the eyes of social peers. Class, status, and belonging are confirmed — or denied — by who watches and how they judge. The individual becomes a surface for projection, a performance without a backstage.</p>
+        <p class="theme-films">Gatsby · American Psycho</p>
+        <span class="theme-block-num">01</span>
+      </div>
+      <div class="theme-block reveal" style="transition-delay:0.1s">
+        <svg class="theme-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="8" width="36" height="28" rx="2" stroke="#f0ece3" stroke-width="0.8"/>
+          <rect x="10" y="14" width="24" height="16" rx="1" stroke="#b5311f" stroke-width="0.6"/>
+          <circle cx="22" cy="22" r="3" fill="#b5311f"/>
+        </svg>
+        <h3 class="theme-block-title">The Media Gaze</h3>
+        <p class="theme-block-body">Screens, ratings, platforms, likes. The Social Network and The Substance chart the expansion of visibility into digital infrastructure. Being seen is no longer interpersonal — it is systemic, quantified, and unceasing. The platform watches so the audience doesn't have to.</p>
+        <p class="theme-films">The Social Network · The Substance</p>
+        <span class="theme-block-num">02</span>
+      </div>
+      <div class="theme-block reveal" style="transition-delay:0.2s">
+        <svg class="theme-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="13" y="4" width="18" height="36" rx="1" stroke="#f0ece3" stroke-width="0.8"/>
+          <line x1="22" y1="4" x2="22" y2="40" stroke="#b5311f" stroke-width="0.5" stroke-dasharray="2 4"/>
+          <ellipse cx="22" cy="22" rx="7" ry="14" stroke="#f0ece3" stroke-width="0.5" opacity="0.35"/>
+        </svg>
+        <h3 class="theme-block-title">The Internal Mirror</h3>
+        <p class="theme-block-body">The gaze does not remain outside. Through Cheng Dieyi's performance and the protagonist's body horror in The Substance, the films trace how external judgment becomes internal compulsion. The observer is no longer needed — the watched self watches itself.</p>
+        <p class="theme-films">Farewell My Concubine · The Substance</p>
+        <span class="theme-block-num">03</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Film Stills / Poster Gallery -->
+<section class="gallery" id="stills">
+  <div class="section-inner">
+    <div class="gallery-header reveal">
+      <p class="section-label">Film Posters</p>
+      <h2 class="gallery-title">Visual Archive</h2>
+      <p class="gallery-sub">Five films, one continuous gaze. Replace placeholders with your poster images.</p>
+    </div>
+
+    <div class="gallery-grid">
+      <!--
+        POSTER IMAGE INSTRUCTIONS:
+        Replace each .poster-inner with:
+        <img src="poster-gatsby.jpg" alt="The Great Gatsby poster"
+             style="width:100%;height:100%;object-fit:cover;">
+      -->
+
+      <!-- Poster 1: Gatsby -->
+      <div class="gallery-poster poster-gatsby">
+        <div class="poster-inner">
+          <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="35" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="12" fill="#a8840a" opacity="0.7"/>
+          </svg>
+          <div class="poster-num">01</div>
+          <div class="poster-upload-hint">Insert<br>Gatsby<br>Poster</div>
+        </div>
+        <div class="poster-hover">
+          <div class="poster-hover-title">The Great Gatsby</div>
+          <div class="poster-hover-year">2013 · Baz Luhrmann</div>
+        </div>
+      </div>
+
+      <!-- Poster 2: Farewell -->
+      <div class="gallery-poster poster-farewell">
+        <div class="poster-inner">
+          <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="35" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="12" fill="#534AB7" opacity="0.7"/>
+          </svg>
+          <div class="poster-num">02</div>
+          <div class="poster-upload-hint">Insert<br>Farewell<br>Poster</div>
+        </div>
+        <div class="poster-hover">
+          <div class="poster-hover-title">Farewell My Concubine</div>
+          <div class="poster-hover-year">1993 · Chen Kaige</div>
+        </div>
+      </div>
+
+      <!-- Poster 3: Social Network -->
+      <div class="gallery-poster poster-network">
+        <div class="poster-inner">
+          <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="35" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="12" fill="#1D9E75" opacity="0.7"/>
+          </svg>
+          <div class="poster-num">03</div>
+          <div class="poster-upload-hint">Insert<br>Social Network<br>Poster</div>
+        </div>
+        <div class="poster-hover">
+          <div class="poster-hover-title">The Social Network</div>
+          <div class="poster-hover-year">2010 · David Fincher</div>
+        </div>
+      </div>
+
+      <!-- Poster 4: Substance -->
+      <div class="gallery-poster poster-substance">
+        <div class="poster-inner">
+          <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="35" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="12" fill="#b5311f" opacity="0.8"/>
+          </svg>
+          <div class="poster-num">04</div>
+          <div class="poster-upload-hint">Insert<br>Substance<br>Poster</div>
+        </div>
+        <div class="poster-hover">
+          <div class="poster-hover-title">The Substance</div>
+          <div class="poster-hover-year">2024 · Coralie Fargeat</div>
+        </div>
+      </div>
+
+      <!-- Poster 5: American Psycho -->
+      <div class="gallery-poster poster-psycho">
+        <div class="poster-inner">
+          <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="60" rx="95" ry="55" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="35" stroke="#f0ece3" stroke-width="0.8"/>
+            <circle cx="100" cy="60" r="12" fill="#888" opacity="0.6"/>
+          </svg>
+          <div class="poster-num">05</div>
+          <div class="poster-upload-hint">Insert<br>American Psycho<br>Poster</div>
+        </div>
+        <div class="poster-hover">
+          <div class="poster-hover-title">American Psycho</div>
+          <div class="poster-hover-year">2000 · Mary Harron</div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:1.8rem;font-family:'Space Mono',monospace;font-size:0.52rem;letter-spacing:0.18em;color:rgba(240,236,227,0.2);text-transform:uppercase;">
+      ↗ Press kit with film stills available upon accreditation
+    </p>
+  </div>
+</section>
+
+<!-- Curator -->
+<section class="curator" id="curator">
+  <div class="section-inner">
+    <div class="curator-inner">
+      <div class="reveal">
+        <p class="curator-label">Curatorial Note</p>
+        <h2 class="curator-name">The Curator's<br>Reflection</h2>
+        <div class="curator-bio">
+          <p>This festival began with a personal recognition: that the anxiety of being seen is not an individual pathology but a structural condition of contemporary life. Social media metrics, algorithmic rankings, the collapsed distance between performance and identity — these are not metaphors. They are daily experience.</p>
+          <p>What drew me to these five films — across cultures, decades, and genres — is that each one stages the same crisis from a different angle. Together, they form a mirror that is impossible to look away from, because the face in it is our own.</p>
+        </div>
+        <svg class="curator-eye-motif" viewBox="0 0 120 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="36" rx="58" ry="33" stroke="#f0ece3" stroke-width="0.7"/>
+          <circle cx="60" cy="36" r="20" stroke="#f0ece3" stroke-width="0.7"/>
+          <circle cx="60" cy="36" r="9" stroke="#b5311f" stroke-width="0.5"/>
+          <circle cx="60" cy="36" r="3.5" fill="#b5311f" opacity="0.6"/>
+          <circle cx="54" cy="31" r="2.5" fill="#f0ece3" opacity="0.25"/>
+        </svg>
+      </div>
+
+      <div class="curator-statement reveal" style="transition-delay:0.15s">
+        <p class="curator-statement-text">"In a world where being seen has become the precondition of being, cinema offers us something rare: the chance to watch the watching."</p>
+        <div class="curator-statement-body">
+          <p>The selection moves from exterior spectacle — Gatsby's blinding parties, the performative grandiosity of Bateman's consumerism — toward increasingly interior horror. By the time we reach The Substance, the gaze has been so thoroughly absorbed that it no longer requires an audience. The character performs for herself, for a mirror, for a camera that exists only in her head.</p>
+          <p>Farewell My Concubine stands apart as the selection's historical anchor — a reminder that the surveilled self is not a product of Instagram but of every system, political and social, that has ever conditioned identity on the approval of power. Cheng Dieyi's tragedy is that the gaze he most needs is the one that has always been most contingent.</p>
+          <p>The festival hopes to create space for audiences — particularly young audiences already fluent in the grammar of self-presentation — to encounter these films not as documents of elsewhere, but as distorted reflections of a world they already inhabit.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Practical Info -->
+<section class="practical" id="visit">
+  <div class="section-inner">
+    <p class="section-label reveal" style="margin-bottom:3.5rem">Visit</p>
+    <div class="practical-grid">
+      <div class="practical-block reveal">
+        <p class="practical-label">Dates</p>
+        <p class="practical-value">7–11 June 2025</p>
+        <p class="practical-sub">Five consecutive evenings. One continuous programme.</p>
+      </div>
+      <div class="practical-block reveal" style="transition-delay:0.08s">
+        <p class="practical-label">Venue</p>
+        <p class="practical-value">Main Screening Room</p>
+        <p class="practical-sub">Programme venue to be confirmed. Check back for location details.</p>
+      </div>
+      <div class="practical-block reveal" style="transition-delay:0.16s">
+        <p class="practical-label">Tickets</p>
+        <p class="practical-value">Free Admission</p>
+        <p class="practical-sub">All screenings are free. Reservation recommended. Capacity limited.</p>
+      </div>
+      <div class="practical-block reveal" style="transition-delay:0.24s">
+        <p class="practical-label">Languages</p>
+        <p class="practical-value">Subtitled in English</p>
+        <p class="practical-sub">All non-English films screened with English subtitles.</p>
+      </div>
+      <div class="practical-block reveal" style="transition-delay:0.32s">
+        <p class="practical-label">Post-Screening</p>
+        <p class="practical-value">Discussion Sessions</p>
+        <p class="practical-sub">Each screening followed by a 30-minute facilitated discussion on visibility and identity.</p>
+      </div>
+      <div class="practical-block reveal" style="transition-delay:0.4s">
+        <p class="practical-label">Press &amp; Accreditation</p>
+        <p class="practical-value">Open Applications</p>
+        <p class="practical-sub">Press accreditation includes access to all screenings and the digital press kit with film stills.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <svg class="footer-eye" viewBox="0 0 160 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="80" cy="48" rx="78" ry="45" stroke="#f0ece3" stroke-width="0.6"/>
+    <circle cx="80" cy="48" r="28" stroke="#f0ece3" stroke-width="0.6"/>
+    <circle cx="80" cy="48" r="10" fill="#b5311f" opacity="0.4"/>
+  </svg>
+  <div class="section-inner">
+    <div class="footer-inner">
+      <div class="footer-logo"><span>TO</span> BE SEEN</div>
+      <div class="footer-text">
+        <p>A curated film festival on identity &amp; visibility</p>
+        <p style="margin-top:0.3rem;opacity:0.55">© 2025 TO BE SEEN Film Festival</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── CUSTOM CURSOR ───
+const cursor = document.getElementById('cursor');
+const pupil = document.getElementById('pupil');
+let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  // Pupil follows cursor relative to screen center
+  const cx = 19, cy = 12, maxR = 4;
+  const angle = Math.atan2(my - window.innerHeight / 2, mx - window.innerWidth / 2);
+  const dist = Math.min(maxR, Math.hypot(mx - window.innerWidth / 2, my - window.innerHeight / 2) / 70);
+  pupil.setAttribute('cx', cx + Math.cos(angle) * dist);
+  pupil.setAttribute('cy', cy + Math.sin(angle) * dist);
+});
+
+// ─── EYE GRID (hero) ───
+const grid = document.getElementById('eyeGrid');
+const eyeSVG = `<svg viewBox="0 0 52 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="26" cy="16" rx="24" ry="14" stroke="#f0ece3" stroke-width="0.6"/>
+  <circle cx="26" cy="16" r="9" stroke="#f0ece3" stroke-width="0.6"/>
+  <circle cx="26" cy="16" r="3.5" fill="#f0ece3"/>
+</svg>`;
+for (let i = 0; i < 63; i++) {
+  const d = document.createElement('div');
+  d.className = 'eye-grid-item';
+  d.innerHTML = eyeSVG;
+  grid.appendChild(d);
+}
+// Stagger eye grid appearance
+setTimeout(() => {
+  const items = grid.querySelectorAll('.eye-grid-item');
+  items.forEach((item, i) => {
+    setTimeout(() => item.classList.add('visible'), i * 28);
+  });
+}, 400);
+
+// ─── SCROLL REVEAL ───
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
